@@ -18,6 +18,8 @@
 
 一支用 Remotion 纯代码逐帧渲染的宣传片：128 BPM、19 个镜头，画面里没有一帧来自剪辑软件；配乐也是代码合成的，零版权风险。
 
+> 制作模型：由 **deepseek V4.1flash（1017）** 制作
+
 ```
 01 POWER ON   02 POST      03 IDENTITY  04 DESKTOP   05 SKINS
 06 DIVE IN    07 ARTICLES  08 READING   09 GALLERY   10 NUMBERS
