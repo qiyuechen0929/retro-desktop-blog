@@ -7,11 +7,15 @@ name: 展示册自动同步
 
 on:
   schedule:
-    - cron: '20 20 * * *'   # UTC 20:20 = 北京时间 04:20
+    - cron: '23 20 * * *'   # UTC 20:23 = 北京时间 04:23（错峰非整点）
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-showcase
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -19,6 +23,8 @@ jobs:
     steps:
       - name: 取出仓库
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: 准备 Node
         uses: actions/setup-node@v4
@@ -39,6 +45,8 @@ jobs:
           "
 
       - name: 刷新展示册数据
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node tools/sync-showcase.mjs tools/sync-showcase.config.json
 
       - name: 有变化才提交
@@ -52,4 +60,9 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: 展示册自动同步（GitHub Actions）"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "push 第 $i 次失败，5 秒后重试..."
+            sleep 5
+          done
+          exit 1

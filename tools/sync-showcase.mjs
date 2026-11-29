@@ -49,15 +49,38 @@ if (!YML) die('配置里缺少 themeConfig（主题 _config.yml 的绝对路径�
 if (!fs.existsSync(YML)) die('找不到 ' + YML);
 const text = fs.readFileSync(YML, 'utf8');
 
-/* ---------- 1) 拉 GitHub ---------- */
+/* ---------- 1) 拉 GitHub（支持 GITHUB_TOKEN 鉴权 + 超时与重试） ---------- */
 let repos;
-try {
-  const r = await fetch(`https://api.github.com/users/${cfg.user}/repos?per_page=100&sort=pushed`, {
-    headers: { 'User-Agent': 'site-showcase-sync', 'Accept': 'application/vnd.github+json' }
-  });
-  if (!r.ok) die('GitHub API 返回 ' + r.status + (r.status === 403 ? '（匿名限流，稍后重试）' : ''));
-  repos = (await r.json()).filter((x) => !x.fork);
-} catch (e) { die('访问 GitHub 失败：' + e.message); }
+{
+  const headers = { 'User-Agent': 'site-showcase-sync', 'Accept': 'application/vnd.github+json' };
+  const token = process.env.GITHUB_TOKEN || cfg.token;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let lastErr = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 15000);
+    try {
+      const r = await fetch(`https://api.github.com/users/${cfg.user}/repos?per_page=100&sort=pushed`, {
+        headers,
+        signal: ac.signal
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        repos = (await r.json()).filter((x) => !x.fork);
+        break;
+      }
+      lastErr = 'GitHub API 返回 ' + r.status + (r.status === 403 ? '（限流，稍后重试）' : '');
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = '访问 GitHub 失败：' + (e.name === 'AbortError' ? '请求超时' : e.message);
+    }
+    if (attempt < 3) {
+      log(`第 ${attempt} 次拉取失败（${lastErr}），${attempt * 3}s 后重试...`);
+      await new Promise((res) => setTimeout(res, attempt * 3000));
+    }
+  }
+  if (!repos) die(lastErr);
+}
 const byName = new Map(repos.map((r) => [r.name, r]));
 log(`GitHub：${repos.length} 个非 fork 仓库（${cfg.user}）`);
 
