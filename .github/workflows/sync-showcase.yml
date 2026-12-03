@@ -60,8 +60,9 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: 展示册自动同步（GitHub Actions）"
+          git checkout -- tools/sync-showcase.config.json
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
             echo "push 第 $i 次失败，5 秒后重试..."
             sleep 5
           done
