@@ -59,7 +59,7 @@ showcase:
     url: https://github.com/qiyuechen0929/sini
     tag: AI App
     lang: Dart
-    stars: 0
+    stars: 1
   - title: 陈启粤的书房
     desc: 一间可以推门进去的个人网站：2D 门厅 + Three.js 手搓 3D 房间，零素材、零框架、单个 HTML 文件，自带真实访客计数器
     url: https://github.com/qiyuechen0929/personal-website
