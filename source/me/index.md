@@ -23,7 +23,7 @@ layout: page
 - **QQ 邮箱**：[2652909926@qq.com](mailto:2652909926@qq.com)
 - **Gmail**：[qiyuechen114@gmail.com](mailto:qiyuechen114@gmail.com)
 - **GitHub**：[github.com/qiyuechen0929](https://github.com/qiyuechen0929)
-- **X (Twitter)**：[x.com/chenqiyueapgm](https://x.com/chenqiyueapgm)
+- **X (Twitter)**：[x.com/ChenQiyue0929](https://x.com/ChenQiyue0929)
 - **RSS**：[订阅本博客](/rss/)
 
 点上面的链接都能直接跳转：邮箱会唤起你的邮件客户端，GitHub 和 X 会打开对应主页。
