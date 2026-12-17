@@ -1,7 +1,7 @@
 # 陈启粤的博客 · retro-desktop
 
 > 一个复古桌面风（Win98 那种）的 Hexo 博客：主题是手写的，评论/订阅/后台也是自己写的，**零外部 CDN、零前端框架**。
-> 线上演示：<https://060929.xyz> · 个人网站（同一套审美，3D 书房）：<https://chenqiyue.ccwu.cc>
+> 线上演示：<https://060929.xyz> · 个人网站（同一套审美，3D 书房）：<https://chenqiyue.cn>
 
 [![Hexo](https://img.shields.io/badge/Hexo-7.x-0e83cd?logo=hexo)](https://hexo.io)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522.5-3c873a?logo=nodedotjs)](https://nodejs.org)
