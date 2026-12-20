@@ -4,20 +4,48 @@
   <meta charset="utf-8">
   <%
     var pageTitle = page.title ? page.title + ' · ' + config.title : '❤ ' + config.title + ' ❤';
+    var pageDesc = (page.description || (page.excerpt ? strip_html(page.excerpt).replace(/\s+/g, ' ').trim().slice(0, 160) : '') || config.description || '').replace(/"/g, '&quot;');
+    var pageUrl = url_for(page.path || '').replace(/index\.html$/, '');
+    var canonicalUrl = (config.url || 'https://060929.xyz').replace(/\/$/, '') + (pageUrl.startsWith('/') ? pageUrl : '/' + pageUrl);
+    var assetVer = '20261220';
   %>
   <title><%= pageTitle %></title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="<%= config.description %>">
+  <meta name="description" content="<%= pageDesc %>">
   <meta name="author" content="<%= config.author %>">
+  <link rel="canonical" href="<%= canonicalUrl %>">
+  <meta property="og:type" content="<%= is_post() ? 'article' : 'website' %>">
+  <meta property="og:url" content="<%= canonicalUrl %>">
   <meta property="og:title" content="<%= pageTitle %>">
   <meta property="og:site_name" content="<%= config.title %>">
-  <meta property="og:description" content="<%= config.description %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@ChenQiyue0929">
+  <meta name="twitter:title" content="<%= pageTitle %>">
+  <meta name="twitter:description" content="<%= pageDesc %>">
+  <script type="application/ld+json"><%- JSON.stringify(is_post() ? {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": page.title,
+    "description": pageDesc,
+    "url": canonicalUrl,
+    "datePublished": page.date ? page.date.toISOString() : undefined,
+    "dateModified": page.updated ? page.updated.toISOString() : undefined,
+    "author": { "@type": "Person", "name": config.author || "ChenQiyue", "url": "https://chenqiyue.cn/" }
+  } : {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": config.title,
+    "description": pageDesc,
+    "url": (config.url || "https://060929.xyz") + "/"
+  }) %></script>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <% if (config.feed && config.feed.path) { %>
   <link rel="alternate" href="/<%= config.feed.path %>" type="application/atom+xml" title="<%= config.title %>">
   <% } %>
-  <%- css('css/desktop.css') %>
-  <% if (page.layout === 'admin') { %><%- css('css/admin-editor.css') %><% } %>
+  <link rel="stylesheet" href="/css/desktop.css?v=<%= assetVer %>">
+  <% if (page.layout === 'admin') { %><link rel="stylesheet" href="/css/admin-editor.css?v=<%= assetVer %>"><% } %>
   <script>
     document.documentElement.dataset.motion =
       matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
@@ -158,10 +186,10 @@
     }
     <% } %>
   </script>
-  <%- js('js/main.js') %>
-  <%- js('js/enhance.js') %>
-  <%- js('js/visitors.js') %>
-  <script src="/js/article-enhance.js?v=3"></script>
-  <%- js('js/sfx.js') %>
+  <script src="/js/main.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/enhance.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/visitors.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/article-enhance.js?v=<%= assetVer %>" defer></script>
+  <script src="/js/sfx.js?v=<%= assetVer %>" defer></script>
 </body>
 </html>
