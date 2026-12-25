@@ -40,6 +40,13 @@ const buf = [];
 const log = (m) => { const s = '[' + new Date().toISOString().replace('T', ' ').slice(0, 19) + '] ' + m; buf.push(s); console.log(s); };
 const flush = (code) => {
   try { fs.mkdirSync(path.dirname(LOG), { recursive: true }); fs.appendFileSync(LOG, buf.join('\n') + '\n'); } catch {}
+    if ((code || 0) === 0 && process.env.GITHUB_ACTIONS === 'true') {
+    try {
+      // 同步完成后把配置文件还原到 HEAD 状态，清掉可能的换行符差异，
+      // 确保紧随其后的 workflow 提交步骤里 git pull --rebase 不会被脏工作区拒绝。
+      require('child_process').execFileSync('git', ['checkout', '--', "tools/sync-showcase.config.json"], { stdio: 'ignore' });
+    } catch {}
+  }
   process.exit(code || 0);
 };
 const die = (m) => { log('中止：' + m); flush(1); };
