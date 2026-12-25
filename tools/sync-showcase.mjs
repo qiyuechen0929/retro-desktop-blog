@@ -62,10 +62,13 @@ let repos;
   const headers = { 'User-Agent': 'site-showcase-sync', 'Accept': 'application/vnd.github+json' };
   const token = process.env.GITHUB_TOKEN || cfg.token;
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) headers['X-GitHub-Api-Version'] = '2022-11-28';
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   let lastErr = '';
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 15000);
+    const timer = setTimeout(() => ac.abort(), 25000);
+    let waitMs = attempt * 5000;
     try {
       const r = await fetch(`https://api.github.com/users/${cfg.user}/repos?per_page=100&sort=pushed`, {
         headers,
@@ -76,14 +79,25 @@ let repos;
         repos = (await r.json()).filter((x) => !x.fork);
         break;
       }
-      lastErr = 'GitHub API 返回 ' + r.status + (r.status === 403 ? '（限流，稍后重试）' : '');
+      lastErr = 'GitHub API 返回 ' + r.status;
+      if (r.status === 403 || r.status === 429) {
+        const retryAfter = Number(r.headers.get('retry-after') || 0);
+        const resetAt = Number(r.headers.get('x-ratelimit-reset') || 0);
+        const remaining = r.headers.get('x-ratelimit-remaining');
+        if (retryAfter > 0) waitMs = Math.min(retryAfter * 1000, 120000);
+        else if (remaining === '0' && resetAt > 0) waitMs = Math.max(5000, Math.min((resetAt * 1000 - Date.now()) + 2000, 120000));
+        else waitMs = Math.min(attempt * 20000, 90000);
+      } else if (r.status < 500) {
+        clearTimeout(timer);
+        die(lastErr + '（非限流客户端错误，重试无意义）');
+      }
     } catch (e) {
       clearTimeout(timer);
       lastErr = '访问 GitHub 失败：' + (e.name === 'AbortError' ? '请求超时' : e.message);
     }
-    if (attempt < 3) {
-      log(`第 ${attempt} 次拉取失败（${lastErr}），${attempt * 3}s 后重试...`);
-      await new Promise((res) => setTimeout(res, attempt * 3000));
+    if (attempt < 5) {
+      log(`第 ${attempt} 次拉取失败（${lastErr}），${Math.round(waitMs / 1000)}s 后重试...`);
+      await sleep(waitMs);
     }
   }
   if (!repos) die(lastErr);
